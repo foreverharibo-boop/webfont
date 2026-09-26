@@ -39,20 +39,6 @@
     min-width: 110px;
 }
 
-.dameun-webfont-preview {
-    border: 1px solid var(--SmartThemeBorderColor);
-    border-radius: 8px;
-    background: color-mix(in srgb, var(--SmartThemeBlurTintColor) 82%, transparent);
-    padding: 12px;
-    font-size: 1rem;
-    line-height: 1.55;
-    overflow-wrap: anywhere;
-}
-
-.dameun-webfont-preview[data-empty="true"] {
-    opacity: 0.72;
-}
-
 .dameun-webfont-list-header {
     display: flex;
     align-items: baseline;
@@ -134,9 +120,5 @@
 
     #dameun-webfont-css-input {
         min-height: 115px;
-    }
-
-    .dameun-webfont-preview {
-        padding: 10px;
     }
 }

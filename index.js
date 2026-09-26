@@ -226,7 +226,6 @@ function applyActiveFont() {
         style.textContent = '';
         document.documentElement.style.removeProperty('--dameun-webfont-family');
         document.documentElement.style.removeProperty('--dameun-webfont-weight');
-        updatePreview();
         return;
     }
 
@@ -247,21 +246,6 @@ function applyActiveFont() {
 
     const loadWeight = settings.fontWeight === 'preserve' ? '400' : settings.fontWeight;
     document.fonts?.load(`${loadWeight} 16px ${cssString(activeFont.family)}`).catch(() => {});
-    updatePreview();
-}
-
-function updatePreview() {
-    const preview = document.getElementById('dameun-webfont-preview');
-    if (!preview) {
-        return;
-    }
-
-    const settings = getSettings();
-    const activeFont = settings.fonts.find((font) => font.id === settings.activeFontId);
-
-    preview.style.fontFamily = activeFont ? activeFont.family : '';
-    preview.style.fontWeight = settings.fontWeight === 'preserve' ? '' : settings.fontWeight;
-    preview.dataset.empty = activeFont ? 'false' : 'true';
 }
 
 function updateSettingsSize() {
@@ -393,7 +377,6 @@ function renderAll() {
         weight.value = settings.fontWeight;
     }
 
-    updatePreview();
     updateSettingsSize();
 }
 
@@ -460,7 +443,6 @@ function bindEvents() {
         saveSettings();
         applyActiveFont();
         renderFontList();
-        updatePreview();
     });
 
     document.getElementById('dameun-webfont-weight')?.addEventListener('change', (event) => {
@@ -532,10 +514,6 @@ function buildSettingsHtml() {
                         <option value="800">800 ExtraBold</option>
                         <option value="900">900 Black</option>
                     </select>
-
-                    <div id="dameun-webfont-preview" class="dameun-webfont-preview" data-empty="true">
-                        다정한 공주님, 오늘도 즐거운 이야기 해요. ABC 123
-                    </div>
 
                     <div class="dameun-webfont-list-header">
                         <span>등록된 웹폰트</span>
