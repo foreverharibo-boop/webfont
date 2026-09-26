@@ -476,6 +476,7 @@ function buildSettingsHtml() {
                     <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
                 </div>
                 <div class="inline-drawer-content">
+                  <div class="dameun-webfont-content">
                     <div class="dameun-webfont-note">
                         눈누의 웹폰트 사용 코드를 붙여넣으면 실리태번 전체에 적용돼요.
                     </div>
@@ -524,6 +525,7 @@ function buildSettingsHtml() {
                     <button id="dameun-webfont-reset" type="button" class="menu_button dameun-webfont-reset">
                         실리태번 기본 폰트로 되돌리기
                     </button>
+                  </div>
                 </div>
             </div>
         </div>
