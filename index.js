@@ -1,6 +1,7 @@
 const MODULE_NAME = 'dameun_webfont';
 const STYLE_ID = 'dameun-webfont-runtime-style';
 const ROOT_ID = 'dameun-webfont-settings';
+const PRESERVE_FONT_SELECTOR = '[data-dameun-font-scope="preserve"]';
 const MAX_CSS_LENGTH = 100_000;
 const MAX_FONTS = 200;
 
@@ -208,8 +209,9 @@ function getRuntimeStyle() {
 }
 
 function buildGlobalSelector() {
-    const exclusions = ICON_EXCLUSIONS.map((selector) => `:not(${selector})`).join('');
-    return `html body, html body *${exclusions}`;
+    const iconExclusions = ICON_EXCLUSIONS.map((selector) => `:not(${selector})`).join('');
+    const preserveExclusions = `:not(${PRESERVE_FONT_SELECTOR}):not(${PRESERVE_FONT_SELECTOR} *)`;
+    return `html body, html body *${iconExclusions}${preserveExclusions}`;
 }
 
 function cssString(value) {
