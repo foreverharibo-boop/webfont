@@ -218,16 +218,33 @@ function cssString(value) {
     return JSON.stringify(String(value));
 }
 
+function buildRegisteredFontFaces(settings) {
+    return settings.fonts
+        .map((font) => font.css.trim())
+        .filter(Boolean)
+        .join('\n\n');
+}
+
+function setFontPreview(element, family) {
+    element.setAttribute('data-dameun-font-scope', 'preserve');
+    element.style.setProperty('font-family', cssString(family), 'important');
+}
+
 function applyActiveFont() {
     const settings = getSettings();
     const style = getRuntimeStyle();
     const activeFont = settings.fonts.find((font) => font.id === settings.activeFontId);
+    const registeredFontFaces = buildRegisteredFontFaces(settings);
 
     if (!activeFont) {
         settings.activeFontId = null;
-        style.textContent = '';
+        // Keep registered faces available so every font name can remain a live preview.
+        style.textContent = registeredFontFaces;
         document.documentElement.style.removeProperty('--dameun-webfont-family');
         document.documentElement.style.removeProperty('--dameun-webfont-weight');
+        for (const font of settings.fonts) {
+            document.fonts?.load(`400 16px ${cssString(font.family)}`).catch(() => {});
+        }
         return;
     }
 
@@ -235,7 +252,7 @@ function applyActiveFont() {
         ? ''
         : `font-weight: ${settings.fontWeight} !important;`;
 
-    style.textContent = `${activeFont.css}\n\n${buildGlobalSelector()} {\n`
+    style.textContent = `${registeredFontFaces}\n\n${buildGlobalSelector()} {\n`
         + `  font-family: ${cssString(activeFont.family)} !important;\n`
         + `  ${weightRule}\n`
         + `}`;
@@ -248,6 +265,9 @@ function applyActiveFont() {
 
     const loadWeight = settings.fontWeight === 'preserve' ? '400' : settings.fontWeight;
     document.fonts?.load(`${loadWeight} 16px ${cssString(activeFont.family)}`).catch(() => {});
+    for (const font of settings.fonts) {
+        document.fonts?.load(`400 16px ${cssString(font.family)}`).catch(() => {});
+    }
 }
 
 function updateSettingsSize() {
@@ -270,6 +290,7 @@ function renderFontOptions() {
     }
 
     select.replaceChildren();
+    select.setAttribute('data-dameun-font-scope', 'preserve');
 
     const defaultOption = document.createElement('option');
     defaultOption.value = '';
@@ -280,10 +301,17 @@ function renderFontOptions() {
         const option = document.createElement('option');
         option.value = font.id;
         option.textContent = font.family;
+        setFontPreview(option, font.family);
         select.append(option);
     }
 
     select.value = settings.activeFontId || '';
+    const activeFont = settings.fonts.find((font) => font.id === settings.activeFontId);
+    if (activeFont) {
+        setFontPreview(select, activeFont.family);
+    } else {
+        select.style.removeProperty('font-family');
+    }
 }
 
 async function confirmDelete(fontName) {
@@ -329,6 +357,7 @@ function renderFontList() {
         choose.className = 'dameun-webfont-choose';
         choose.textContent = font.family;
         choose.title = `${font.family} 적용`;
+        setFontPreview(choose, font.family);
         choose.addEventListener('click', () => {
             settings.activeFontId = font.id;
             saveSettings();

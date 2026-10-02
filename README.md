@@ -1,6 +1,6 @@
 # 🖋️ 웹폰트
 
-현재 버전: 1.0.4
+현재 버전: 1.0.5
 
 눈누 등에서 제공하는 `@font-face` 웹폰트 코드를 등록하고, 선택한 폰트를 SillyTavern 화면 전체에 적용하는 개인용 UI 확장입니다.
 
@@ -9,6 +9,7 @@
 - 여러 굵기가 포함된 `@font-face` 코드 한 번에 등록
 - `font-family` 이름 자동 인식
 - 선택한 웹폰트만 활성화
+- 등록 목록과 폰트 선택창에서 각 폰트 이름을 해당 폰트로 미리보기
 - 실리태번 전체 글꼴 적용
 - Font Awesome 및 Material Icons 계열 아이콘 제외
 - `data-dameun-font-scope="preserve"` 영역의 개별 폰트 제외
