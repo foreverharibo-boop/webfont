@@ -282,38 +282,6 @@ function updateSettingsSize() {
         : `${(bytes / 1024).toFixed(1)} KB`;
 }
 
-function renderFontOptions() {
-    const settings = getSettings();
-    const select = document.getElementById('dameun-webfont-active');
-    if (!select) {
-        return;
-    }
-
-    select.replaceChildren();
-    select.setAttribute('data-dameun-font-scope', 'preserve');
-
-    const defaultOption = document.createElement('option');
-    defaultOption.value = '';
-    defaultOption.textContent = '실리태번 기본 폰트';
-    select.append(defaultOption);
-
-    for (const font of settings.fonts) {
-        const option = document.createElement('option');
-        option.value = font.id;
-        option.textContent = font.family;
-        setFontPreview(option, font.family);
-        select.append(option);
-    }
-
-    select.value = settings.activeFontId || '';
-    const activeFont = settings.fonts.find((font) => font.id === settings.activeFontId);
-    if (activeFont) {
-        setFontPreview(select, activeFont.family);
-    } else {
-        select.style.removeProperty('font-family');
-    }
-}
-
 async function confirmDelete(fontName) {
     const { Popup, POPUP_RESULT } = getContext();
     if (Popup?.show?.confirm) {
@@ -400,7 +368,6 @@ function renderFontList() {
 
 function renderAll() {
     const settings = getSettings();
-    renderFontOptions();
     renderFontList();
 
     const weight = document.getElementById('dameun-webfont-weight');
@@ -411,7 +378,7 @@ function renderAll() {
     updateSettingsSize();
 }
 
-function addOrUpdateFont() {
+function addOrUpdateFont({ applyAfterRegister = false } = {}) {
     const textarea = document.getElementById('dameun-webfont-css-input');
     if (!textarea) {
         return;
@@ -432,8 +399,14 @@ function addOrUpdateFont() {
 
     if (existing) {
         existing.css = parsed.css;
-        settings.activeFontId = existing.id;
-        toastr.info(`${parsed.family} 웹폰트 코드를 새 내용으로 바꿨어요.`);
+        if (applyAfterRegister) {
+            settings.activeFontId = existing.id;
+        }
+        toastr.info(
+            applyAfterRegister
+                ? `${parsed.family} 웹폰트 코드를 새 내용으로 바꾸고 적용했어요.`
+                : `${parsed.family} 웹폰트 코드를 새 내용으로 바꿨어요.`,
+        );
     } else {
         if (settings.fonts.length >= MAX_FONTS) {
             toastr.error(`웹폰트는 최대 ${MAX_FONTS}개까지 등록할 수 있어요.`);
@@ -447,8 +420,14 @@ function addOrUpdateFont() {
             createdAt: Date.now(),
         };
         settings.fonts.push(font);
-        settings.activeFontId = font.id;
-        toastr.success(`${parsed.family}을(를) 등록하고 적용했어요.`);
+        if (applyAfterRegister) {
+            settings.activeFontId = font.id;
+        }
+        toastr.success(
+            applyAfterRegister
+                ? `${parsed.family}을(를) 등록하고 적용했어요.`
+                : `${parsed.family}을(를) 등록했어요.`,
+        );
     }
 
     textarea.value = '';
@@ -458,22 +437,12 @@ function addOrUpdateFont() {
 }
 
 function bindEvents() {
-    document.getElementById('dameun-webfont-add')?.addEventListener('click', addOrUpdateFont);
-
-    document.getElementById('dameun-webfont-clear-input')?.addEventListener('click', () => {
-        const textarea = document.getElementById('dameun-webfont-css-input');
-        if (textarea) {
-            textarea.value = '';
-            textarea.focus();
-        }
+    document.getElementById('dameun-webfont-register')?.addEventListener('click', () => {
+        addOrUpdateFont();
     });
 
-    document.getElementById('dameun-webfont-active')?.addEventListener('change', (event) => {
-        const settings = getSettings();
-        settings.activeFontId = event.currentTarget.value || null;
-        saveSettings();
-        applyActiveFont();
-        renderFontList();
+    document.getElementById('dameun-webfont-register-apply')?.addEventListener('click', () => {
+        addOrUpdateFont({ applyAfterRegister: true });
     });
 
     document.getElementById('dameun-webfont-weight')?.addEventListener('change', (event) => {
@@ -508,10 +477,6 @@ function buildSettingsHtml() {
                 </div>
                 <div class="inline-drawer-content">
                   <div class="dameun-webfont-content">
-                    <div class="dameun-webfont-note">
-                        눈누의 웹폰트 사용 코드를 붙여넣으면 실리태번 전체에 적용돼요.
-                    </div>
-
                     <label for="dameun-webfont-css-input">@font-face 코드</label>
                     <textarea
                         id="dameun-webfont-css-input"
@@ -522,16 +487,13 @@ function buildSettingsHtml() {
                     ></textarea>
 
                     <div class="dameun-webfont-actions">
-                        <button id="dameun-webfont-add" type="button" class="menu_button">
-                            <i class="fa-solid fa-plus"></i> 등록하고 적용
+                        <button id="dameun-webfont-register" type="button" class="menu_button">
+                            등록
                         </button>
-                        <button id="dameun-webfont-clear-input" type="button" class="menu_button">
-                            입력 지우기
+                        <button id="dameun-webfont-register-apply" type="button" class="menu_button">
+                            등록 후 적용
                         </button>
                     </div>
-
-                    <label for="dameun-webfont-active">사용할 폰트</label>
-                    <select id="dameun-webfont-active" class="text_pole"></select>
 
                     <label for="dameun-webfont-weight">전체 글자 굵기</label>
                     <select id="dameun-webfont-weight" class="text_pole">
