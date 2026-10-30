@@ -10,6 +10,7 @@ const DEFAULT_SETTINGS = Object.freeze({
     fonts: [],
     activeFontId: null,
     fontWeight: 'preserve',
+    lastFontWeight: '400',
 });
 
 const ALLOWED_WEIGHTS = new Set([
@@ -24,6 +25,20 @@ const ALLOWED_WEIGHTS = new Set([
     '800',
     '900',
 ]);
+
+const WEIGHT_LABELS = Object.freeze({
+    '100': '100 Thin',
+    '200': '200 ExtraLight',
+    '300': '300 Light',
+    '400': '400 Regular',
+    '500': '500 Medium',
+    '600': '600 SemiBold',
+    '700': '700 Bold',
+    '800': '800 ExtraBold',
+    '900': '900 Black',
+});
+
+const NUMERIC_WEIGHTS = new Set(Object.keys(WEIGHT_LABELS));
 
 const ICON_EXCLUSIONS = [
     '.fa',
@@ -81,6 +96,14 @@ function getSettings() {
         settings.fontWeight = 'preserve';
     } else {
         settings.fontWeight = String(settings.fontWeight);
+    }
+
+    if (!NUMERIC_WEIGHTS.has(String(settings.lastFontWeight))) {
+        settings.lastFontWeight = settings.fontWeight === 'preserve'
+            ? '400'
+            : settings.fontWeight;
+    } else {
+        settings.lastFontWeight = String(settings.lastFontWeight);
     }
 
     settings.version = 1;
@@ -366,15 +389,30 @@ function renderFontList() {
     updateSettingsSize();
 }
 
-function renderAll() {
+function renderWeightControl() {
     const settings = getSettings();
-    renderFontList();
+    const slider = document.getElementById('dameun-webfont-weight');
+    const output = document.getElementById('dameun-webfont-weight-value');
+    const preserveButton = document.getElementById('dameun-webfont-preserve-weight');
+    const controls = document.getElementById('dameun-webfont-weight-controls');
 
-    const weight = document.getElementById('dameun-webfont-weight');
-    if (weight) {
-        weight.value = settings.fontWeight;
+    if (!slider || !output || !preserveButton || !controls) {
+        return;
     }
 
+    const isPreserving = settings.fontWeight === 'preserve';
+    slider.value = settings.lastFontWeight;
+    output.textContent = isPreserving
+        ? '원본 굵기 유지'
+        : WEIGHT_LABELS[settings.fontWeight];
+    preserveButton.classList.toggle('is-active', isPreserving);
+    preserveButton.setAttribute('aria-pressed', String(isPreserving));
+    controls.classList.toggle('is-preserving', isPreserving);
+}
+
+function renderAll() {
+    renderFontList();
+    renderWeightControl();
     updateSettingsSize();
 }
 
@@ -445,16 +483,26 @@ function bindEvents() {
         addOrUpdateFont({ applyAfterRegister: true });
     });
 
-    document.getElementById('dameun-webfont-weight')?.addEventListener('change', (event) => {
+    document.getElementById('dameun-webfont-weight')?.addEventListener('input', (event) => {
         const value = String(event.currentTarget.value);
-        if (!ALLOWED_WEIGHTS.has(value)) {
+        if (!NUMERIC_WEIGHTS.has(value)) {
             return;
         }
 
         const settings = getSettings();
         settings.fontWeight = value;
+        settings.lastFontWeight = value;
         saveSettings();
         applyActiveFont();
+        renderWeightControl();
+    });
+
+    document.getElementById('dameun-webfont-preserve-weight')?.addEventListener('click', () => {
+        const settings = getSettings();
+        settings.fontWeight = 'preserve';
+        saveSettings();
+        applyActiveFont();
+        renderWeightControl();
     });
 
     document.getElementById('dameun-webfont-reset')?.addEventListener('click', () => {
@@ -495,19 +543,35 @@ function buildSettingsHtml() {
                         </button>
                     </div>
 
-                    <label for="dameun-webfont-weight">전체 글자 굵기</label>
-                    <select id="dameun-webfont-weight" class="text_pole">
-                        <option value="preserve">원본 굵기 유지</option>
-                        <option value="100">100 Thin</option>
-                        <option value="200">200 ExtraLight</option>
-                        <option value="300">300 Light</option>
-                        <option value="400">400 Regular</option>
-                        <option value="500">500 Medium</option>
-                        <option value="600">600 SemiBold</option>
-                        <option value="700">700 Bold</option>
-                        <option value="800">800 ExtraBold</option>
-                        <option value="900">900 Black</option>
-                    </select>
+                    <div class="dameun-webfont-weight-header">
+                        <label for="dameun-webfont-weight">전체 글자 굵기</label>
+                        <output id="dameun-webfont-weight-value" for="dameun-webfont-weight">
+                            원본 굵기 유지
+                        </output>
+                    </div>
+                    <div id="dameun-webfont-weight-controls" class="dameun-webfont-weight-controls">
+                        <div class="dameun-webfont-weight-slider-row">
+                            <span>가늘게</span>
+                            <input
+                                id="dameun-webfont-weight"
+                                type="range"
+                                min="100"
+                                max="900"
+                                step="100"
+                                value="400"
+                                aria-label="전체 글자 굵기"
+                            >
+                            <span>굵게</span>
+                        </div>
+                        <button
+                            id="dameun-webfont-preserve-weight"
+                            type="button"
+                            class="menu_button dameun-webfont-preserve-weight"
+                            aria-pressed="false"
+                        >
+                            원본 굵기 유지
+                        </button>
+                    </div>
 
                     <div class="dameun-webfont-list-header">
                         <span>등록된 웹폰트</span>
