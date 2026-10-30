@@ -39,6 +39,75 @@
     min-width: 110px;
 }
 
+
+.dameun-webfont-weight-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.dameun-webfont-weight-header label {
+    margin: 0;
+}
+
+#dameun-webfont-weight-value {
+    font-size: 0.82em;
+    font-weight: 600;
+    color: var(--SmartThemeQuoteColor);
+    white-space: nowrap;
+}
+
+.dameun-webfont-weight-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+}
+
+.dameun-webfont-weight-slider-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    transition: opacity 0.16s ease;
+}
+
+.dameun-webfont-weight-slider-row span {
+    font-size: 0.74em;
+    opacity: 0.72;
+    white-space: nowrap;
+}
+
+#dameun-webfont-weight {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    accent-color: var(--SmartThemeQuoteColor);
+    cursor: pointer;
+    touch-action: pan-y;
+}
+
+.dameun-webfont-weight-controls.is-preserving .dameun-webfont-weight-slider-row {
+    opacity: 0.55;
+}
+
+.dameun-webfont-preserve-weight {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 0;
+    padding: 5px 10px;
+    font-size: 0.82em;
+}
+
+.dameun-webfont-preserve-weight.is-active {
+    border-color: var(--SmartThemeQuoteColor);
+    box-shadow: inset 0 0 0 1px var(--SmartThemeQuoteColor);
+    color: var(--SmartThemeQuoteColor);
+}
+
 .dameun-webfont-list-header {
     display: flex;
     align-items: baseline;
